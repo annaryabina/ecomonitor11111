@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<title>Eco Monitor — Экология городов</title>
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Inter", sans-serif;
+  background: radial-gradient(circle at 20% 30%, #1a3f2b, #0b1f1a);
+  color: #f0fff3;
+  text-align: center;
+  transition: background 1s;
+  position: relative;
+  min-height: 100vh;
+}
+
+/* Эко-паттерн фон */
+body::before {
+  content: "";
+  position: fixed;
+  top: 0; left: 0; width: 100%; height: 100%;
+  background-image: 
+    radial-gradient(rgba(74, 222, 128, 0.1) 1px, transparent 1px),
+    radial-gradient(rgba(34, 197, 94, 0.08) 2px, transparent 2px);
+  background-size: 40px 40px, 80px 80px;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.header, .container {
+  position: relative;
+  z-index: 2;
+}
+
+/* Верх */
+.header {
+  padding: 30px 20px 20px;
+  backdrop-filter: blur(4px);
+}
+
+h1 {
+  margin: 0;
+  color: #bef264;
+  font-size: 38px;
+  font-weight: 600;
+  letter-spacing: 2px;
+  text-shadow: 0 0 15px #22c55e;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+h1::before, h1::after {
+  content: "🌿";
+  font-size: 36px;
+  opacity: 0.8;
+}
+h1::after {
+  content: "🌱";
+}
+
+.time {
+  opacity: 0.85;
+  margin-top: 10px;
+  font-size: 18px;
+  color: #d9f99d;
+  letter-spacing: 1px;
+  background: rgba(0, 40, 20, 0.4);
+  display: inline-block;
+  padding: 8px 24px;
+  border-radius: 60px;
+  backdrop-filter: blur(6px);
+  border: 1px solid #3f6a4a;
+}
+
+/* Контейнер карточек */
+.container {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 30px;
+  padding: 40px 30px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+/* Карточки — эко-стиль */
+.card {
+  background: linear-gradient(145deg, #1e3a2a, #142e1e);
+  backdrop-filter: blur(12px);
+  border-radius: 32px;
+  margin: 0;
+  padding: 18px 18px 25px;
+  width: 390px;
+  box-shadow: 0 20px 30px -5px rgba(0, 0, 0, 0.6), 0 0 0 2px rgba(74, 222, 128, 0.1);
+  border: 1px solid #34754a;
+  transition: transform 0.3s, box-shadow 0.4s;
+  display: flex;
+  flex-direction: column;
+}
+
+.card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 25px 40px -8px #1e4228, 0 0 0 2px #4ade80;
+}
+
+.city {
+  font-size: 24px;
+  margin-bottom: 15px;
+  font-weight: 700;
+  color: #dcfce7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.city::before {
+  content: "🏭";
+  font-size: 22px;
+}
+.card:nth-child(1) .city::before { 
+  content: "🏭"; 
+}
+.card:nth-child(2) .city::before { 
+  content: "🏙️"; 
+}
+.card:nth-child(3) .city::before { 
+  content: "🌊"; 
+}
+
+iframe {
+  width: 100%;
+  height: 380px;
+  border: none;
+  border-radius: 20px;
+  box-shadow: inset 0 0 15px rgba(0,0,0,0.6);
+  background: #0d281a;
+  transition: 0.3s;
+  margin-bottom: 15px;
+}
+iframe:hover {
+  filter: brightness(1.05);
+}
+
+/* Экологические события под карточкой */
+.city-event {
+  background: rgba(18, 40, 28, 0.8);
+  backdrop-filter: blur(8px);
+  border-radius: 20px;
+  padding: 18px 18px;
+  margin-top: 5px;
+  border-left: 8px solid #facc15;
+  border-bottom: 3px solid #3d7a4a;
+  text-align: left;
+  color: #f0fff0;
+  transition: 0.2s;
+}
+
+.city-event.urgent {
+  border-left-color: #ff4444;
+  background: linear-gradient(145deg, #2c1e1e, #1e3322);
+}
+
+.event-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 8px;
+  color: #e4f5b1;
+}
+
+.event-desc {
+  font-size: 15px;
+  margin: 10px 0 8px;
+  line-height: 1.5;
+  opacity: 0.95;
+  color: #e2ffe2;
+}
+
+.event-tag {
+  display: inline-block;
+  background: #2b4b34;
+  padding: 5px 16px;
+  border-radius: 40px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #f7ffe0;
+  border: 1px solid #a3e9a3;
+}
+
+.event-tag.critical {
+  background: #7f1d1d;
+  color: #ffd9d9;
+  border-color: #ff8888;
+}
+
+/* Декоративные эко-элементы */
+.leaf-decoration {
+  position: fixed;
+  bottom: 10px;
+  left: 20px;
+  font-size: 48px;
+  opacity: 0.25;
+  z-index: 1;
+  rotate: -15deg;
+}
+.leaf-decoration2 {
+  position: fixed;
+  top: 100px;
+  right: 25px;
+  font-size: 64px;
+  opacity: 0.15;
+  z-index: 1;
+  rotate: 40deg;
+}
+
+/* Адаптивность */
+@media (max-width: 850px) {
+  .card {
+    width: 100%;
+    max-width: 450px;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="leaf-decoration">🍃🌿🍀</div>
+<div class="leaf-decoration2">🌳🌲🌴</div>
+
+<div class="header">
+  <h1>Eco Monitor</h1>
+  <div class="time" id="time"></div>
+</div>
+
+<!-- Индикатор чистого воздуха ПОЛНОСТЬЮ УБРАН -->
+
+<div class="container" id="cityCardsContainer">
+  <!-- Карточки городов будут сгенерированы динамически с событиями под ними -->
+</div>
+
+<script>
+/* Часы реального времени */
+function updateTime() {
+  document.getElementById("time").textContent =
+    new Date().toLocaleString("ru-RU", { dateStyle: 'long', timeStyle: 'medium' });
+}
+setInterval(updateTime, 1000);
+updateTime();
+
+/* =============== ЭКОЛОГИЧЕСКИЕ СОБЫТИЯ ПО ГОРОДАМ ============= */
+const citiesData = [
+  {
+    id: 1,
+    name: "Липецк",
+    iframeSrc: "https://www.accuweather.com/ru/ru/lipetsk/293886/air-quality-index/293886",
+    event: {
+      urgent: true,
+      title: "⚠️ Выброс фенола",
+      desc: "Превышение ПДК фенола в 3.2 раза. Зона: НЛМК, р-н Свободный Сокол.",
+      tag: "Критический уровень",
+      tagClass: "critical"
+    }
+  },
+  {
+    id: 2,
+    name: "Москва",
+    iframeSrc: "https://www.accuweather.com/ru/ru/moscow/294021/air-quality-index/294021",
+    event: {
+      urgent: true,
+      title: "🌫️ Смог и взвеси",
+      desc: "Аномальный антициклон, накопление PM2.5. Уровень опасности для групп риска.",
+      tag: "Оранжевый уровень",
+      tagClass: "critical"
+    }
+  },
+  {
+    id: 3,
+    name: "Санкт-Петербург",
+    iframeSrc: "https://www.accuweather.com/ru/ru/saint-petersburg/295212/air-quality-index/295212",
+    event: {
+      urgent: false,
+      title: "🌊 Разлив нефтепродуктов",
+      desc: "Небольшое пятно в Невской губе, ведутся работы по сбору.",
+      tag: "Локальное ЧС",
+      tagClass: ""
+    }
+  }
+];
+
+/* Отрисовка карточек городов с событиями внутри */
+function renderCityCards() {
+  const container = document.getElementById("cityCardsContainer");
+  container.innerHTML = "";
+  
+  citiesData.forEach(city => {
+    const card = document.createElement("div");
+    card.className = "card";
+    
+    // Город и iframe
+    const cityDiv = document.createElement("div");
+    cityDiv.className = "city";
+    cityDiv.textContent = city.name;
+    
+    const iframe = document.createElement("iframe");
+    iframe.src = city.iframeSrc;
+    iframe.title = `Air Quality ${city.name}`;
+    
+    // Блок события под картой
+    const eventDiv = document.createElement("div");
+    eventDiv.className = `city-event ${city.event.urgent ? 'urgent' : ''}`;
+    
+    let icon = '';
+    if (city.name === 'Липецк') icon = '🏭';
+    else if (city.name === 'Москва') icon = '🏙️';
+    else if (city.name === 'Санкт-Петербург') icon = '⚓';
+    
+    eventDiv.innerHTML = `
+      <div class="event-header">
+        <span>${icon}</span> ${city.event.title}
+      </div>
+      <div class="event-desc">
+        ${city.event.desc}
+      </div>
+      <span class="event-tag ${city.event.tagClass}">${city.event.tag}</span>
+    `;
+    
+    card.appendChild(cityDiv);
+    card.appendChild(iframe);
+    card.appendChild(eventDiv);
+    container.appendChild(card);
+  });
+}
+
+// Инициализация
+renderCityCards();
+
+// Автообновление iframe раз в 5 минут
+setInterval(() => {
+  document.querySelectorAll("iframe").forEach(f => {
+    const src = f.src;
+    f.src = '';
+    f.src = src;
+  });
+}, 300000);
+
+</script>
+
+</body>
+</html>
